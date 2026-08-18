@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { Badge, Card, LinkButton, PageHeader } from "@/components/ui";
+import { getCourseProgress } from "@/lib/progress";
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -9,7 +10,7 @@ export default async function DashboardPage() {
   if (user.role === "TEACHER") {
     const courses = await prisma.course.findMany({
       where: { teacherId: user.id },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ part: "asc" }, { createdAt: "asc" }],
       include: { _count: { select: { enrollments: true, lessons: true, quizzes: true, assignments: true } } },
     });
 
@@ -17,7 +18,7 @@ export default async function DashboardPage() {
       <div>
         <PageHeader
           title={`Welcome, ${user.name}`}
-          subtitle="Courses you teach"
+          subtitle="Parts of the programme you teach"
           action={<LinkButton href="/courses/new">New course</LinkButton>}
         />
         {courses.length === 0 ? (
@@ -45,7 +46,7 @@ export default async function DashboardPage() {
   const [enrollments, attempts, submissions] = await Promise.all([
     prisma.enrollment.findMany({
       where: { studentId: user.id },
-      orderBy: { enrolledAt: "desc" },
+      orderBy: { course: { part: "asc" } },
       include: { course: { include: { _count: { select: { lessons: true, quizzes: true, assignments: true } } } } },
     }),
     prisma.quizAttempt.findMany({
@@ -62,12 +63,20 @@ export default async function DashboardPage() {
     }),
   ]);
 
+  const progressByCourse = new Map(
+    await Promise.all(
+      enrollments.map(
+        async ({ course }) => [course.id, await getCourseProgress(course.id, user.id)] as const,
+      ),
+    ),
+  );
+
   return (
     <div className="space-y-8">
       <PageHeader
         title={`Welcome, ${user.name}`}
-        subtitle="Your classes"
-        action={<LinkButton href="/courses">Browse courses</LinkButton>}
+        subtitle="Your preparation programme"
+        action={<LinkButton href="/courses">Browse the curriculum</LinkButton>}
       />
 
       {enrollments.length === 0 ? (
@@ -89,6 +98,15 @@ export default async function DashboardPage() {
               <p className="mt-3 text-xs text-slate-500">
                 {course._count.lessons} lessons · {course._count.quizzes} quizzes ·{" "}
                 {course._count.assignments} assignments
+              </p>
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full rounded-full bg-indigo-600"
+                  style={{ width: `${progressByCourse.get(course.id)?.percent ?? 0}%` }}
+                />
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                {progressByCourse.get(course.id)?.percent ?? 0}% complete
               </p>
             </Card>
           ))}

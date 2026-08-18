@@ -8,8 +8,9 @@ export async function Nav() {
   return (
     <header className="border-b border-slate-200 bg-white">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href={user ? "/dashboard" : "/"} className="text-lg font-semibold text-indigo-700">
-          Open Classroom
+        <Link href={user ? "/dashboard" : "/"} className="leading-tight">
+          <span className="block text-base font-semibold text-indigo-700">Exegesis Adullam Educational Consult</span>
+          <span className="block text-xs text-slate-500">DET • IELTS • TOEFL • CELPIP • GRE</span>
         </Link>
         <div className="flex items-center gap-4 text-sm">
           {user ? (
@@ -18,7 +19,10 @@ export async function Nav() {
                 Dashboard
               </Link>
               <Link href="/courses" className="text-slate-700 hover:text-indigo-700">
-                Courses
+                Curriculum
+              </Link>
+              <Link href="/achievements" className="text-slate-700 hover:text-indigo-700">
+                Achievements
               </Link>
               <span className="hidden text-slate-500 sm:inline">
                 {user.name} · {user.role.toLowerCase()}

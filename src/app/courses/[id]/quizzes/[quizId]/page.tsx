@@ -33,19 +33,63 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
     options: JSON.parse(question.options) as string[],
   }));
 
+  const latest = isOwner ? null : attempts[0];
+  const latestAnswers = latest ? (JSON.parse(latest.answers) as Record<string, number>) : null;
+
   return (
     <div className="space-y-8">
-      <PageHeader title={quiz.title} subtitle={quiz.course.title} />
+      <PageHeader
+        title={quiz.title}
+        subtitle={`${quiz.course.title}${quiz.timeLimit ? ` · timed: ${quiz.timeLimit} minutes` : ""}`}
+      />
+
+      {quiz.description ? (
+        <Card>
+          <p className="text-sm text-slate-700">{quiz.description}</p>
+        </Card>
+      ) : null}
 
       {isOwner ? (
         <Card>
           <p className="text-sm text-slate-600">
-            You teach this course, so you can review results below instead of taking the quiz.
+            You teach this part, so you can review results below instead of taking the quiz.
           </p>
         </Card>
       ) : (
-        <QuizForm quizId={quiz.id} questions={questions} />
+        <QuizForm quizId={quiz.id} questions={questions} timeLimit={quiz.timeLimit} />
       )}
+
+      {latestAnswers ? (
+        <section>
+          <h2 className="mb-3 text-lg font-medium">
+            Answer key and explanations — last attempt: {latest!.score}/{latest!.total}
+          </h2>
+          <div className="space-y-3">
+            {quiz.questions.map((question, index) => {
+              const options = JSON.parse(question.options) as string[];
+              const chosen = latestAnswers[question.id];
+              const correct = chosen === question.correctIndex;
+              return (
+                <Card key={question.id} className={correct ? "border-emerald-200" : "border-rose-200"}>
+                  <p className="font-medium text-slate-800">
+                    {index + 1}. {question.prompt}
+                  </p>
+                  <p className="mt-2 text-sm text-slate-700">
+                    Correct answer: <span className="font-medium">{options[question.correctIndex]}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Your answer: {chosen >= 0 && chosen < options.length ? options[chosen] : "not answered"}{" "}
+                    {correct ? "✓" : "✗"}
+                  </p>
+                  {question.explanation ? (
+                    <p className="mt-2 text-sm text-slate-600">{question.explanation}</p>
+                  ) : null}
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section>
         <h2 className="mb-3 text-lg font-medium">{isOwner ? "Student results" : "Your attempts"}</h2>
@@ -71,7 +115,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
       </section>
 
       <Link href={`/courses/${id}`} className="inline-block text-sm text-indigo-700 hover:underline">
-        ← Back to course
+        ← Back to this part
       </Link>
     </div>
   );

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { Badge, Card, PageHeader } from "@/components/ui";
+import { Markdown } from "@/components/markdown";
 import { GradeForm, SubmissionForm } from "./forms";
 
 export default async function AssignmentPage({
@@ -39,11 +40,19 @@ export default async function AssignmentPage({
       />
 
       <Card>
-        <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{assignment.instructions}</div>
+        <Markdown>{assignment.instructions}</Markdown>
       </Card>
 
       {isOwner ? (
         <section>
+          {assignment.modelAnswer ? (
+            <Card className="mb-6 border-indigo-100 bg-indigo-50/40">
+              <h2 className="text-sm font-semibold text-slate-900">Model answer (teacher view)</h2>
+              <div className="mt-3">
+                <Markdown>{assignment.modelAnswer}</Markdown>
+              </div>
+            </Card>
+          ) : null}
           <h2 className="mb-3 text-lg font-medium">Submissions</h2>
           {submissions.length === 0 ? (
             <Card>Nothing has been turned in yet.</Card>
@@ -80,6 +89,18 @@ export default async function AssignmentPage({
             </Card>
           ) : null}
           <SubmissionForm assignmentId={assignmentId} content={submissions[0]?.content ?? ""} />
+
+          {assignment.modelAnswer && submissions.length > 0 ? (
+            <Card className="border-indigo-100 bg-indigo-50/40">
+              <h3 className="text-sm font-semibold text-slate-900">Model answer</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Compare your work against this after submitting — do not copy it.
+              </p>
+              <div className="mt-3">
+                <Markdown>{assignment.modelAnswer}</Markdown>
+              </div>
+            </Card>
+          ) : null}
         </section>
       )}
 

@@ -2,9 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { getCourseProgress } from "@/lib/progress";
 import { Badge, Card, PageHeader } from "@/components/ui";
+import { examLabels, type PartContent } from "@/content";
 import { EnrollButton } from "../enroll-button";
 import { TeacherPanel } from "./teacher-panel";
+import { CertificateClaim } from "./certificate-claim";
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,17 +29,62 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
     where: { courseId_studentId: { courseId: course.id, studentId: user.id } },
   });
   const canView = isOwner || enrollment !== null;
+  const isStudent = !isOwner && enrollment !== null;
+
+  const outcomes = JSON.parse(course.outcomes) as string[];
+  const examLabel = examLabels[course.exam as PartContent["exam"]] ?? course.exam;
+
+  const [completions, attempts, submissions, certificate, progress] = await Promise.all([
+    isStudent
+      ? prisma.lessonCompletion.findMany({
+          where: { studentId: user.id, lesson: { courseId: course.id } },
+          select: { lessonId: true },
+        })
+      : Promise.resolve([]),
+    isStudent
+      ? prisma.quizAttempt.findMany({
+          where: { studentId: user.id, quiz: { courseId: course.id } },
+          select: { quizId: true, score: true, total: true },
+        })
+      : Promise.resolve([]),
+    isStudent
+      ? prisma.submission.findMany({
+          where: { studentId: user.id, assignment: { courseId: course.id } },
+          select: { assignmentId: true, grade: true },
+        })
+      : Promise.resolve([]),
+    isStudent
+      ? prisma.certificate.findUnique({
+          where: { courseId_studentId: { courseId: course.id, studentId: user.id } },
+        })
+      : Promise.resolve(null),
+    isStudent ? getCourseProgress(course.id, user.id) : Promise.resolve(null),
+  ]);
+
+  const completedLessons = new Set(completions.map((completion) => completion.lessonId));
 
   return (
     <div className="space-y-8">
       <PageHeader
         title={course.title}
-        subtitle={`Taught by ${course.teacher.name}`}
-        action={isOwner ? <Badge>You teach this course</Badge> : enrollment ? <Badge>Enrolled</Badge> : undefined}
+        subtitle={`${examLabel} · taught by ${course.teacher.name}`}
+        action={isOwner ? <Badge>You teach this part</Badge> : enrollment ? <Badge>Enrolled</Badge> : undefined}
       />
 
       <Card>
         <p className="text-sm text-slate-700">{course.description}</p>
+        {outcomes.length > 0 ? (
+          <>
+            <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+              What you will be able to do
+            </h2>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+              {outcomes.map((outcome) => (
+                <li key={outcome}>{outcome}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         {!canView ? (
           <div className="mt-4">
             <p className="mb-3 text-sm text-slate-600">Enroll to unlock the lessons, quizzes and assignments.</p>
@@ -45,34 +93,82 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         ) : null}
       </Card>
 
+      {progress ? (
+        <Card>
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium text-slate-800">Your progress</span>
+            <span className="text-slate-600">{progress.percent}%</span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-indigo-600" style={{ width: `${progress.percent}%` }} />
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            {progress.lessonsDone}/{progress.lessonsTotal} lessons completed ·{" "}
+            {progress.quizzesAttempted}/{progress.quizzesTotal} quizzes attempted
+            {progress.bestScorePercent !== null ? ` · average best score ${progress.bestScorePercent}%` : ""}
+          </p>
+          <div className="mt-4">
+            <CertificateClaim
+              courseId={course.id}
+              eligible={progress.eligibleForCertificate}
+              reference={certificate?.reference ?? null}
+            />
+          </div>
+        </Card>
+      ) : null}
+
       {canView ? (
         <>
           <Section title="Lessons" empty="No lessons yet.">
             {course.lessons.map((lesson) => (
-              <Row key={lesson.id} href={`/courses/${course.id}/lessons/${lesson.id}`} title={lesson.title} />
+              <Row
+                key={lesson.id}
+                href={`/courses/${course.id}/lessons/${lesson.id}`}
+                title={lesson.title}
+                meta={completedLessons.has(lesson.id) ? "Completed" : lesson.summary || undefined}
+              />
             ))}
           </Section>
 
-          <Section title="Quizzes" empty="No quizzes yet.">
-            {course.quizzes.map((quiz) => (
-              <Row
-                key={quiz.id}
-                href={`/courses/${course.id}/quizzes/${quiz.id}`}
-                title={quiz.title}
-                meta={`${quiz._count.questions} questions`}
-              />
-            ))}
+          <Section title="Quizzes and practice tests" empty="No quizzes yet.">
+            {course.quizzes.map((quiz) => {
+              const best = attempts
+                .filter((attempt) => attempt.quizId === quiz.id && attempt.total > 0)
+                .map((attempt) => `${attempt.score}/${attempt.total}`)
+                .at(0);
+              const parts = [`${quiz._count.questions} questions`];
+              if (quiz.timeLimit) parts.push(`${quiz.timeLimit} min`);
+              if (best) parts.push(`best ${best}`);
+              return (
+                <Row
+                  key={quiz.id}
+                  href={`/courses/${course.id}/quizzes/${quiz.id}`}
+                  title={quiz.title}
+                  meta={parts.join(" · ")}
+                />
+              );
+            })}
           </Section>
 
           <Section title="Assignments" empty="No assignments yet.">
-            {course.assignments.map((assignment) => (
-              <Row
-                key={assignment.id}
-                href={`/courses/${course.id}/assignments/${assignment.id}`}
-                title={assignment.title}
-                meta={assignment.dueAt ? `Due ${assignment.dueAt.toDateString()}` : undefined}
-              />
-            ))}
+            {course.assignments.map((assignment) => {
+              const submission = submissions.find((item) => item.assignmentId === assignment.id);
+              const meta = submission
+                ? submission.grade === null
+                  ? "Submitted — awaiting grade"
+                  : `Graded ${submission.grade}/100`
+                : assignment.dueAt
+                  ? `Due ${assignment.dueAt.toDateString()}`
+                  : undefined;
+              return (
+                <Row
+                  key={assignment.id}
+                  href={`/courses/${course.id}/assignments/${assignment.id}`}
+                  title={assignment.title}
+                  meta={meta}
+                />
+              );
+            })}
           </Section>
         </>
       ) : null}
@@ -95,10 +191,10 @@ function Row({ href, title, meta }: { href: string; title: string; meta?: string
   return (
     <Link
       href={href}
-      className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm transition hover:border-indigo-300"
+      className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm transition hover:border-indigo-300"
     >
       <span className="font-medium text-slate-800">{title}</span>
-      {meta ? <span className="text-xs text-slate-500">{meta}</span> : null}
+      {meta ? <span className="shrink-0 text-xs text-slate-500">{meta}</span> : null}
     </Link>
   );
 }

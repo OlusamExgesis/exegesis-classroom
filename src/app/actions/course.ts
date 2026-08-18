@@ -5,8 +5,29 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireTeacher, requireUser } from "@/lib/auth";
+import { getCourseProgress } from "@/lib/progress";
 
 export type FormState = { error?: string; message?: string };
+
+function slugify(value: string): string {
+  const base = value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return base.length > 0 ? base : "item";
+}
+
+async function uniqueSlug(base: string, exists: (slug: string) => Promise<boolean>): Promise<string> {
+  let slug = base;
+  let suffix = 2;
+  while (await exists(slug)) {
+    slug = `${base}-${suffix}`;
+    suffix++;
+  }
+  return slug;
+}
 
 const courseSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -21,8 +42,13 @@ export async function createCourse(_prev: FormState, formData: FormData): Promis
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const slug = await uniqueSlug(
+    slugify(parsed.data.title),
+    async (candidate) => (await prisma.course.findUnique({ where: { slug: candidate } })) !== null,
+  );
+
   const course = await prisma.course.create({
-    data: { ...parsed.data, teacherId: teacher.id },
+    data: { ...parsed.data, slug, teacherId: teacher.id },
   });
   redirect(`/courses/${course.id}`);
 }
@@ -58,7 +84,12 @@ export async function createLesson(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const count = await prisma.lesson.count({ where: { courseId } });
-  await prisma.lesson.create({ data: { ...parsed.data, courseId, position: count } });
+  const slug = await uniqueSlug(
+    slugify(parsed.data.title),
+    async (candidate) =>
+      (await prisma.lesson.findUnique({ where: { courseId_slug: { courseId, slug: candidate } } })) !== null,
+  );
+  await prisma.lesson.create({ data: { ...parsed.data, slug, courseId, position: count } });
   revalidatePath(`/courses/${courseId}`);
   return { message: "Lesson added" };
 }
@@ -76,8 +107,14 @@ export async function createAssignment(_prev: FormState, formData: FormData): Pr
     .safeParse({ title: formData.get("title"), instructions: formData.get("instructions") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const slug = await uniqueSlug(
+    slugify(parsed.data.title),
+    async (candidate) =>
+      (await prisma.assignment.findUnique({ where: { courseId_slug: { courseId, slug: candidate } } })) !== null,
+  );
+
   await prisma.assignment.create({
-    data: { ...parsed.data, courseId, dueAt: dueRaw ? new Date(dueRaw) : null },
+    data: { ...parsed.data, slug, courseId, dueAt: dueRaw ? new Date(dueRaw) : null },
   });
   revalidatePath(`/courses/${courseId}`);
   return { message: "Assignment added" };
@@ -106,9 +143,16 @@ export async function createQuiz(_prev: FormState, formData: FormData): Promise<
 
   if (questions.length === 0) return { error: "Add at least one question" };
 
+  const slug = await uniqueSlug(
+    slugify(title),
+    async (candidate) =>
+      (await prisma.quiz.findUnique({ where: { courseId_slug: { courseId, slug: candidate } } })) !== null,
+  );
+
   await prisma.quiz.create({
     data: {
       courseId,
+      slug,
       title: title.trim(),
       questions: {
         create: questions.map((question, position) => ({
@@ -135,12 +179,13 @@ export async function submitQuiz(_prev: FormState, formData: FormData): Promise<
   });
   if (!quiz) return { error: "Quiz not found" };
 
+  const timeExpired = formData.get("timeExpired") !== null;
   const answers: Record<string, number> = {};
   let score = 0;
   for (const question of quiz.questions) {
     const raw = formData.get(`question-${question.id}`);
-    if (raw === null) return { error: "Answer every question before submitting" };
-    const answer = Number(raw);
+    if (raw === null && !timeExpired) return { error: "Answer every question before submitting" };
+    const answer = raw === null ? -1 : Number(raw);
     answers[question.id] = answer;
     if (answer === question.correctIndex) score++;
   }
@@ -156,6 +201,8 @@ export async function submitQuiz(_prev: FormState, formData: FormData): Promise<
   });
 
   revalidatePath(`/courses/${quiz.courseId}/quizzes/${quizId}`);
+  revalidatePath(`/courses/${quiz.courseId}`);
+  revalidatePath("/achievements");
   return { message: `You scored ${score}/${quiz.questions.length}` };
 }
 
@@ -199,4 +246,57 @@ export async function gradeSubmission(_prev: FormState, formData: FormData): Pro
 
   revalidatePath(`/courses/${submission.assignment.courseId}/assignments/${submission.assignmentId}`);
   return { message: "Grade saved" };
+}
+
+export async function toggleLessonComplete(lessonId: string, done: boolean): Promise<void> {
+  const user = await requireUser();
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
+  if (!lesson) return;
+
+  if (done) {
+    await prisma.lessonCompletion.upsert({
+      where: { lessonId_studentId: { lessonId, studentId: user.id } },
+      create: { lessonId, studentId: user.id },
+      update: {},
+    });
+  } else {
+    await prisma.lessonCompletion.deleteMany({ where: { lessonId, studentId: user.id } });
+  }
+
+  revalidatePath(`/courses/${lesson.courseId}/lessons/${lessonId}`);
+  revalidatePath(`/courses/${lesson.courseId}`);
+  revalidatePath("/achievements");
+  revalidatePath("/dashboard");
+}
+
+export async function claimCertificate(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const courseId = String(formData.get("courseId"));
+
+  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  if (!course) return { error: "Course not found" };
+
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { courseId_studentId: { courseId, studentId: user.id } },
+  });
+  if (!enrollment) return { error: "Enroll in this part before claiming a certificate" };
+
+  const progress = await getCourseProgress(courseId, user.id);
+  if (!progress.eligibleForCertificate) {
+    return {
+      error:
+        "Complete every lesson, attempt every quiz and reach an average of 70% before claiming your certificate",
+    };
+  }
+
+  const reference = `EAEC-${course.part.toString().padStart(2, "0")}-${user.id.slice(-6).toUpperCase()}`;
+  await prisma.certificate.upsert({
+    where: { courseId_studentId: { courseId, studentId: user.id } },
+    create: { courseId, studentId: user.id, reference, score: progress.bestScorePercent ?? 0 },
+    update: { score: progress.bestScorePercent ?? 0 },
+  });
+
+  revalidatePath("/achievements");
+  revalidatePath(`/courses/${courseId}`);
+  return { message: "Certificate issued" };
 }

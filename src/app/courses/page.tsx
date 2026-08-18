@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { Badge, Card, LinkButton, PageHeader } from "@/components/ui";
+import { examLabels, type PartContent } from "@/content";
 import { EnrollButton } from "./enroll-button";
 
 export default async function CoursesPage() {
@@ -9,7 +10,7 @@ export default async function CoursesPage() {
 
   const [courses, enrollments] = await Promise.all([
     prisma.course.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ part: "asc" }, { createdAt: "asc" }],
       include: { teacher: true, _count: { select: { lessons: true, quizzes: true, assignments: true } } },
     }),
     prisma.enrollment.findMany({ where: { studentId: user.id } }),
@@ -20,8 +21,8 @@ export default async function CoursesPage() {
   return (
     <div>
       <PageHeader
-        title="Course catalogue"
-        subtitle="Everything on offer right now"
+        title="The Complete International Exam Preparation Classroom"
+        subtitle="Twelve parts covering DET, IELTS, TOEFL iBT, CELPIP, GRE and the core skills behind them"
         action={user.role === "TEACHER" ? <LinkButton href="/courses/new">New course</LinkButton> : undefined}
       />
 
@@ -37,6 +38,9 @@ export default async function CoursesPage() {
                 </Link>
                 {enrolledIds.has(course.id) ? <Badge>Enrolled</Badge> : null}
               </div>
+              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-indigo-700">
+                {examLabels[course.exam as PartContent["exam"]] ?? course.exam}
+              </p>
               <p className="mt-1 text-sm text-slate-600">{course.description}</p>
               <p className="mt-3 text-xs text-slate-500">
                 Taught by {course.teacher.name} · {course._count.lessons} lessons ·{" "}
