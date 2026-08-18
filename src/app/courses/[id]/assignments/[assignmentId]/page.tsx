@@ -46,7 +46,7 @@ export default async function AssignmentPage({
       {isOwner ? (
         <section>
           {assignment.modelAnswer ? (
-            <Card className="mb-6 border-indigo-100 bg-indigo-50/40">
+            <Card className="mb-6 border-red-100 bg-red-50/40">
               <h2 className="text-sm font-semibold text-slate-900">Model answer (teacher view)</h2>
               <div className="mt-3">
                 <Markdown>{assignment.modelAnswer}</Markdown>
@@ -91,7 +91,7 @@ export default async function AssignmentPage({
           <SubmissionForm assignmentId={assignmentId} content={submissions[0]?.content ?? ""} />
 
           {assignment.modelAnswer && submissions.length > 0 ? (
-            <Card className="border-indigo-100 bg-indigo-50/40">
+            <Card className="border-red-100 bg-red-50/40">
               <h3 className="text-sm font-semibold text-slate-900">Model answer</h3>
               <p className="mt-1 text-xs text-slate-500">
                 Compare your work against this after submitting — do not copy it.
@@ -104,7 +104,7 @@ export default async function AssignmentPage({
         </section>
       )}
 
-      <Link href={`/courses/${id}`} className="inline-block text-sm text-indigo-700 hover:underline">
+      <Link href={`/courses/${id}`} className="inline-block text-sm text-red-700 hover:underline">
         ← Back to course
       </Link>
     </div>

@@ -61,7 +61,7 @@ export function QuizForm({
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.message ? <Alert tone="success">{state.message}</Alert> : null}
       {remaining !== null && !state.message ? (
-        <div className="sticky top-2 z-10 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-medium text-indigo-700 shadow-sm">
+        <div className="sticky top-2 z-10 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm">
           Time remaining: {formatTime(Math.max(remaining, 0))}
         </div>
       ) : null}

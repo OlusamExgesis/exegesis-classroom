@@ -50,11 +50,11 @@ export default async function LessonPage({
       <PageHeader title={lesson.title} subtitle={lesson.course.title} />
 
       {lesson.summary || objectives.length > 0 ? (
-        <Card className="border-indigo-100 bg-indigo-50/40">
+        <Card className="border-red-100 bg-red-50/40">
           {lesson.summary ? <p className="text-sm text-slate-700">{lesson.summary}</p> : null}
           {objectives.length > 0 ? (
             <>
-              <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+              <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-red-700">
                 Learning objectives
               </h2>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
@@ -77,7 +77,7 @@ export default async function LessonPage({
           <ul className="mt-2 space-y-1 text-sm">
             {videos.map((video) => (
               <li key={video.url}>
-                <a href={video.url} target="_blank" rel="noreferrer" className="text-indigo-700 hover:underline">
+                <a href={video.url} target="_blank" rel="noreferrer" className="text-red-700 hover:underline">
                   {video.title}
                 </a>
               </li>
@@ -90,14 +90,14 @@ export default async function LessonPage({
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         {previous ? (
-          <Link href={`/courses/${id}/lessons/${previous.id}`} className="text-indigo-700 hover:underline">
+          <Link href={`/courses/${id}/lessons/${previous.id}`} className="text-red-700 hover:underline">
             ← {previous.title}
           </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <Link href={`/courses/${id}/lessons/${next.id}`} className="text-indigo-700 hover:underline">
+          <Link href={`/courses/${id}/lessons/${next.id}`} className="text-red-700 hover:underline">
             {next.title} →
           </Link>
         ) : null}

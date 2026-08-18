@@ -75,7 +75,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         <p className="text-sm text-slate-700">{course.description}</p>
         {outcomes.length > 0 ? (
           <>
-            <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+            <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-red-700">
               What you will be able to do
             </h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
@@ -100,7 +100,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <span className="text-slate-600">{progress.percent}%</span>
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full rounded-full bg-indigo-600" style={{ width: `${progress.percent}%` }} />
+            <div className="h-full rounded-full bg-red-600" style={{ width: `${progress.percent}%` }} />
           </div>
           <p className="mt-3 text-xs text-slate-500">
             {progress.lessonsDone}/{progress.lessonsTotal} lessons completed ·{" "}
@@ -191,7 +191,7 @@ function Row({ href, title, meta }: { href: string; title: string; meta?: string
   return (
     <Link
       href={href}
-      className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm transition hover:border-indigo-300"
+      className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm transition hover:border-red-300"
     >
       <span className="font-medium text-slate-800">{title}</span>
       {meta ? <span className="shrink-0 text-xs text-slate-500">{meta}</span> : null}

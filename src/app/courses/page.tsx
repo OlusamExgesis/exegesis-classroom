@@ -33,12 +33,12 @@ export default async function CoursesPage() {
           {courses.map((course) => (
             <Card key={course.id}>
               <div className="flex items-start justify-between gap-3">
-                <Link href={`/courses/${course.id}`} className="font-medium text-indigo-700 hover:underline">
+                <Link href={`/courses/${course.id}`} className="font-medium text-red-700 hover:underline">
                   {course.title}
                 </Link>
                 {enrolledIds.has(course.id) ? <Badge>Enrolled</Badge> : null}
               </div>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-indigo-700">
+              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-red-700">
                 {examLabels[course.exam as PartContent["exam"]] ?? course.exam}
               </p>
               <p className="mt-1 text-sm text-slate-600">{course.description}</p>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -18,7 +19,15 @@ export default async function HomePage() {
   return (
     <div className="space-y-12">
       <section className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-700">
+        <Image
+          src="/logo.png"
+          alt="Exegesis Adullam Educational Consult"
+          width={140}
+          height={140}
+          priority
+          className="mx-auto"
+        />
+        <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-red-700">
           Exegesis Adullam Educational Consult
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-900">
@@ -29,7 +38,7 @@ export default async function HomePage() {
           CELPIP and GRE — for students and professionals preparing for international study, work or immigration.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/register" className="rounded-lg bg-indigo-600 px-5 py-2.5 text-white hover:bg-indigo-700">
+          <Link href="/register" className="rounded-lg bg-red-600 px-5 py-2.5 text-white hover:bg-red-700">
             Create an account
           </Link>
           <Link href="/login" className="rounded-lg border border-slate-300 px-5 py-2.5 hover:bg-slate-100">
@@ -71,7 +80,7 @@ export default async function HomePage() {
             <Card key={part.slug}>
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-sm font-semibold text-slate-900">{part.title}</h3>
-                <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
+                <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">
                   {examLabels[part.exam]}
                 </span>
               </div>

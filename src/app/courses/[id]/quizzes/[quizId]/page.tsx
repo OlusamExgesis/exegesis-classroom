@@ -114,7 +114,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
         )}
       </section>
 
-      <Link href={`/courses/${id}`} className="inline-block text-sm text-indigo-700 hover:underline">
+      <Link href={`/courses/${id}`} className="inline-block text-sm text-red-700 hover:underline">
         ← Back to this part
       </Link>
     </div>

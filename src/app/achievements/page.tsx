@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
@@ -74,10 +75,13 @@ export default async function AchievementsPage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {earned.map(({ course, certificate }) => (
-              <Card key={course.id} className="border-indigo-200 bg-gradient-to-br from-white to-indigo-50">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-indigo-700">
-                  Exegesis Adullam Educational Consult
-                </p>
+              <Card key={course.id} className="border-red-200 bg-gradient-to-br from-white to-red-50">
+                <div className="flex items-center gap-3">
+                  <Image src="/logo.png" alt="" width={48} height={48} />
+                  <p className="text-[10px] font-semibold uppercase tracking-widest text-red-700">
+                    Exegesis Adullam Educational Consult
+                  </p>
+                </div>
                 <p className="mt-1 text-xs text-slate-500">Certificate of Achievement</p>
                 <p className="mt-4 text-lg font-semibold text-slate-900">{user.name}</p>
                 <p className="mt-1 text-sm text-slate-700">has successfully completed {course.title}</p>
@@ -97,7 +101,7 @@ export default async function AchievementsPage() {
           {rows.map(({ course, progress, certificate }) => (
             <Card key={course.id}>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Link href={`/courses/${course.id}`} className="text-sm font-medium text-indigo-700 hover:underline">
+                <Link href={`/courses/${course.id}`} className="text-sm font-medium text-red-700 hover:underline">
                   {course.title}
                 </Link>
                 <span className="text-xs text-slate-500">
@@ -105,7 +109,7 @@ export default async function AchievementsPage() {
                 </span>
               </div>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                <div className="h-full rounded-full bg-indigo-600" style={{ width: `${progress.percent}%` }} />
+                <div className="h-full rounded-full bg-red-600" style={{ width: `${progress.percent}%` }} />
               </div>
             </Card>
           ))}

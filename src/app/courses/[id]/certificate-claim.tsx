@@ -20,7 +20,7 @@ export function CertificateClaim({
     return (
       <p className="text-sm text-slate-700">
         Certificate issued ({reference}).{" "}
-        <Link href="/achievements" className="font-medium text-indigo-700 hover:underline">
+        <Link href="/achievements" className="font-medium text-red-700 hover:underline">
           View it on your achievements page
         </Link>
         .

@@ -23,7 +23,7 @@ export function Button({ className = "", ...props }: ComponentProps<"button">) {
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     />
   );
 }
@@ -49,7 +49,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200";
 
 export function Alert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
   const styles =
@@ -61,6 +61,6 @@ export function Alert({ tone, children }: { tone: "error" | "success"; children:
 
 export function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{children}</span>
+    <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">{children}</span>
   );
 }

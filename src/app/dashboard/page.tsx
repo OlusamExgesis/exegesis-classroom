@@ -27,7 +27,7 @@ export default async function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {courses.map((course) => (
               <Card key={course.id}>
-                <Link href={`/courses/${course.id}`} className="font-medium text-indigo-700 hover:underline">
+                <Link href={`/courses/${course.id}`} className="font-medium text-red-700 hover:underline">
                   {course.title}
                 </Link>
                 <p className="mt-1 line-clamp-2 text-sm text-slate-600">{course.description}</p>
@@ -82,7 +82,7 @@ export default async function DashboardPage() {
       {enrollments.length === 0 ? (
         <Card>
           You are not enrolled in any class yet.{" "}
-          <Link href="/courses" className="font-medium text-indigo-700 hover:underline">
+          <Link href="/courses" className="font-medium text-red-700 hover:underline">
             Browse the catalogue
           </Link>
           .
@@ -91,7 +91,7 @@ export default async function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           {enrollments.map(({ course }) => (
             <Card key={course.id}>
-              <Link href={`/courses/${course.id}`} className="font-medium text-indigo-700 hover:underline">
+              <Link href={`/courses/${course.id}`} className="font-medium text-red-700 hover:underline">
                 {course.title}
               </Link>
               <p className="mt-1 line-clamp-2 text-sm text-slate-600">{course.description}</p>
@@ -101,7 +101,7 @@ export default async function DashboardPage() {
               </p>
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full bg-indigo-600"
+                  className="h-full rounded-full bg-red-600"
                   style={{ width: `${progressByCourse.get(course.id)?.percent ?? 0}%` }}
                 />
               </div>

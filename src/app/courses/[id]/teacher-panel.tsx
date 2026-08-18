@@ -18,7 +18,7 @@ export function TeacherPanel({ courseId }: { courseId: string }) {
             key={value}
             onClick={() => setTab(value)}
             className={`rounded-lg border px-3 py-1.5 capitalize ${
-              tab === value ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 text-slate-700"
+              tab === value ? "border-red-600 bg-red-600 text-white" : "border-slate-300 text-slate-700"
             }`}
           >
             {value}

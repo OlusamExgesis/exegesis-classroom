@@ -16,13 +16,13 @@ export function Markdown({ children }: { children: string }) {
           ol: ({ children }) => <ol className="list-decimal space-y-1 pl-5">{children}</ol>,
           strong: ({ children }) => <strong className="font-semibold text-slate-900">{children}</strong>,
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-indigo-200 pl-4 italic text-slate-600">{children}</blockquote>
+            <blockquote className="border-l-4 border-red-200 pl-4 italic text-slate-600">{children}</blockquote>
           ),
           code: ({ children }) => (
             <code className="rounded bg-slate-100 px-1 py-0.5 text-[0.8em] text-slate-800">{children}</code>
           ),
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noreferrer" className="text-indigo-700 underline">
+            <a href={href} target="_blank" rel="noreferrer" className="text-red-700 underline">
               {children}
             </a>
           ),
