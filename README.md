@@ -8,19 +8,31 @@ work.
 ## Stack
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
-- Prisma ORM with SQLite (swap the `datasource` provider for Postgres in production)
+- Prisma ORM with PostgreSQL
 - Session auth: bcrypt password hashing + signed JWT in an httpOnly cookie
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env    # set AUTH_SECRET to a long random string
+cp .env.example .env    # set DATABASE_URL and a long random AUTH_SECRET
 npm run setup           # prisma generate + db push + seed the full curriculum
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. For a throwaway local database:
+
+```bash
+docker run -d --name classroom-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=classroom -p 5432:5432 postgres:16-alpine
+# DATABASE_URL="postgresql://postgres:postgres@localhost:5432/classroom?schema=public"
+```
+
+## Deploying to Vercel
+
+1. Import the repository at https://vercel.com/new (Next.js is auto-detected).
+2. Create a Postgres database (Vercel Postgres/Neon) and set `DATABASE_URL`; set `AUTH_SECRET` to a long random string.
+3. Deploy, then load the curriculum once against the production database:
+   `DATABASE_URL="<production url>" npm run db:deploy`
 
 ### Demo accounts (from the seed)
 
@@ -75,3 +87,4 @@ the database by `prisma/seed.ts`. The seed is idempotent: edit a part and re-run
 | `npm run typecheck` | TypeScript, no emit                         |
 | `npm run db:push`   | Apply the Prisma schema to the DB           |
 | `npm run db:seed`   | Seed demo users and the full curriculum     |
+| `npm run db:deploy` | Push the schema and seed a remote database  |
