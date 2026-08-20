@@ -17,13 +17,12 @@ export function RegisterForm() {
         <input className={inputClass} type="email" name="email" required autoComplete="email" />
       </Field>
       <Field label="Password">
-        <input className={inputClass} type="password" name="password" required minLength={8} autoComplete="new-password" />
+        <input className={inputClass} type="password" name="password" required minLength={10} autoComplete="new-password" />
+        <p className="mt-1 text-xs text-slate-500">At least 10 characters, with upper and lower case letters and a number.</p>
       </Field>
-      <Field label="I am a">
-        <select className={inputClass} name="role" defaultValue="STUDENT">
-          <option value="STUDENT">Student</option>
-          <option value="TEACHER">Teacher</option>
-        </select>
+      <Field label="Access code">
+        <input className={inputClass} name="accessCode" required autoComplete="off" />
+        <p className="mt-1 text-xs text-slate-500">Issued by Exegesis Adullam Educational Consult.</p>
       </Field>
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Creating account…" : "Create account"}

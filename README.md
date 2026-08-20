@@ -34,12 +34,17 @@ docker run -d --name classroom-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=c
 3. Deploy, then load the curriculum once against the production database:
    `DATABASE_URL="<production url>" npm run db:deploy`
 
-### Demo accounts (from the seed)
+### Seeded accounts
 
-| Role    | Email                          | Password    |
-| ------- | ------------------------------ | ----------- |
-| Teacher | teacher@exegesisadullam.com    | password123 |
-| Student | student@exegesisadullam.com    | password123 |
+The seed creates `teacher@exegesisadullam.com` and `student@exegesisadullam.com` and sets their
+passwords from `SEED_TEACHER_PASSWORD` and `SEED_STUDENT_PASSWORD`; seeding fails if they are unset.
+Re-running the seed resets both passwords.
+
+### Sign-up
+
+Registration is closed unless `STUDENT_ACCESS_CODE` is set: new users must supply that code, and
+only the separate `TEACHER_ACCESS_CODE` creates a teacher account. Passwords must be at least 10
+characters with upper case, lower case and a digit, and login/registration are rate limited per IP.
 
 ## Curriculum
 

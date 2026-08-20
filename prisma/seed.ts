@@ -5,27 +5,34 @@ import { curriculum } from "../src/content";
 const prisma = new PrismaClient();
 
 async function main() {
-  const passwordHash = await bcrypt.hash("password123", 10);
+  const teacherPassword = process.env.SEED_TEACHER_PASSWORD;
+  const studentPassword = process.env.SEED_STUDENT_PASSWORD;
+  if (!teacherPassword || !studentPassword) {
+    throw new Error("Set SEED_TEACHER_PASSWORD and SEED_STUDENT_PASSWORD before seeding");
+  }
+
+  const teacherHash = await bcrypt.hash(teacherPassword, 10);
+  const studentHash = await bcrypt.hash(studentPassword, 10);
 
   const teacher = await prisma.user.upsert({
     where: { email: "teacher@exegesisadullam.com" },
-    update: {},
+    update: { passwordHash: teacherHash },
     create: {
       email: "teacher@exegesisadullam.com",
       name: "Exegesis Adullam Faculty",
       role: "TEACHER",
-      passwordHash,
+      passwordHash: teacherHash,
     },
   });
 
   const student = await prisma.user.upsert({
     where: { email: "student@exegesisadullam.com" },
-    update: {},
+    update: { passwordHash: studentHash },
     create: {
       email: "student@exegesisadullam.com",
       name: "Tunde Adeyemi",
       role: "STUDENT",
-      passwordHash,
+      passwordHash: studentHash,
     },
   });
 
