@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { Badge, Card, PageHeader } from "@/components/ui";
+import { ExamBadge } from "@/components/exam-badge";
 import { QuizForm } from "./quiz-form";
 
 export default async function QuizPage({ params }: { params: Promise<{ id: string; quizId: string }> }) {
@@ -39,8 +40,10 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow={`${questions.length} questions`}
         title={quiz.title}
         subtitle={`${quiz.course.title}${quiz.timeLimit ? ` · timed: ${quiz.timeLimit} minutes` : ""}`}
+        media={<ExamBadge exam={quiz.course.exam} part={quiz.course.part} />}
       />
 
       {quiz.description ? (
@@ -61,7 +64,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
 
       {latestAnswers ? (
         <section>
-          <h2 className="mb-3 text-lg font-medium">
+          <h2 className="mb-4 text-lg font-bold text-slate-900">
             Answer key and explanations — last attempt: {latest!.score}/{latest!.total}
           </h2>
           <div className="space-y-3">
@@ -70,12 +73,22 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
               const chosen = latestAnswers[question.id];
               const correct = chosen === question.correctIndex;
               return (
-                <Card key={question.id} className={correct ? "border-emerald-200" : "border-rose-200"}>
-                  <p className="font-medium text-slate-800">
-                    {index + 1}. {question.prompt}
+                <Card
+                  key={question.id}
+                  className={correct ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"}
+                >
+                  <p className="flex gap-3 font-semibold text-slate-800">
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        correct ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+                    {question.prompt}
                   </p>
-                  <p className="mt-2 text-sm text-slate-700">
-                    Correct answer: <span className="font-medium">{options[question.correctIndex]}</span>
+                  <p className="mt-3 text-sm text-slate-700">
+                    Correct answer: <span className="font-semibold">{options[question.correctIndex]}</span>
                   </p>
                   <p className="mt-1 text-sm text-slate-600">
                     Your answer: {chosen >= 0 && chosen < options.length ? options[chosen] : "not answered"}{" "}
@@ -92,7 +105,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
       ) : null}
 
       <section>
-        <h2 className="mb-3 text-lg font-medium">{isOwner ? "Student results" : "Your attempts"}</h2>
+        <h2 className="mb-4 text-lg font-bold text-slate-900">{isOwner ? "Student results" : "Your attempts"}</h2>
         {attempts.length === 0 ? (
           <Card>No attempts yet.</Card>
         ) : (

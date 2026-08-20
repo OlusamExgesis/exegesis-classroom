@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { Card, PageHeader } from "@/components/ui";
+import { ExamBadge } from "@/components/exam-badge";
 import { Markdown } from "@/components/markdown";
 import type { Resource } from "@/content";
 import { LessonCompleteButton } from "./lesson-complete";
@@ -47,19 +48,29 @@ export default async function LessonPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader title={lesson.title} subtitle={lesson.course.title} />
+      <PageHeader
+        eyebrow={`Lesson ${index + 1} of ${siblings.length}`}
+        title={lesson.title}
+        subtitle={lesson.course.title}
+        media={<ExamBadge exam={lesson.course.exam} part={lesson.course.part} />}
+      />
 
       {lesson.summary || objectives.length > 0 ? (
-        <Card className="border-red-100 bg-red-50/40">
-          {lesson.summary ? <p className="text-sm text-slate-700">{lesson.summary}</p> : null}
+        <Card className="border-red-100 bg-gradient-to-br from-red-50/70 to-amber-50/50">
+          {lesson.summary ? <p className="text-sm leading-relaxed text-slate-700">{lesson.summary}</p> : null}
           {objectives.length > 0 ? (
             <>
-              <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-red-700">
+              <h2 className="mt-5 text-xs font-bold uppercase tracking-widest text-red-700">
                 Learning objectives
               </h2>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+              <ul className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
                 {objectives.map((objective) => (
-                  <li key={objective}>{objective}</li>
+                  <li key={objective} className="flex gap-2 rounded-xl bg-white/70 px-3 py-2">
+                    <span aria-hidden className="font-bold text-red-600">
+                      ✓
+                    </span>
+                    {objective}
+                  </li>
                 ))}
               </ul>
             </>
@@ -67,17 +78,25 @@ export default async function LessonPage({
         </Card>
       ) : null}
 
-      <Card>
+      <Card className="sm:p-8">
         <Markdown>{lesson.content}</Markdown>
       </Card>
 
       {videos.length > 0 ? (
         <Card>
-          <h2 className="text-sm font-semibold text-slate-900">Practical videos and official resources</h2>
-          <ul className="mt-2 space-y-1 text-sm">
+          <h2 className="text-sm font-bold text-slate-900">Practical videos and official resources</h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {videos.map((video) => (
               <li key={video.url}>
-                <a href={video.url} target="_blank" rel="noreferrer" className="text-red-700 hover:underline">
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-red-300 hover:text-red-700"
+                >
+                  <span aria-hidden className="text-red-600">
+                    ▶
+                  </span>
                   {video.title}
                 </a>
               </li>

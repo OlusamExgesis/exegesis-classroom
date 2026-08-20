@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getCourseProgress } from "@/lib/progress";
-import { Badge, Card, PageHeader } from "@/components/ui";
-import { examLabels, type PartContent } from "@/content";
+import { Badge, Card, PageHeader, ProgressBar } from "@/components/ui";
+import { ExamBadge } from "@/components/exam-badge";
+import { getExamTheme } from "@/content/exams";
 import { EnrollButton } from "../enroll-button";
 import { TeacherPanel } from "./teacher-panel";
 import { CertificateClaim } from "./certificate-claim";
@@ -32,7 +33,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const isStudent = !isOwner && enrollment !== null;
 
   const outcomes = JSON.parse(course.outcomes) as string[];
-  const examLabel = examLabels[course.exam as PartContent["exam"]] ?? course.exam;
+  const theme = getExamTheme(course.exam);
 
   const [completions, attempts, submissions, certificate, progress] = await Promise.all([
     isStudent
@@ -66,21 +67,34 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow={theme.label}
         title={course.title}
-        subtitle={`${examLabel} · taught by ${course.teacher.name}`}
-        action={isOwner ? <Badge>You teach this part</Badge> : enrollment ? <Badge>Enrolled</Badge> : undefined}
+        subtitle={`${theme.tagline} · taught by ${course.teacher.name}`}
+        media={<ExamBadge exam={course.exam} part={course.part} size="lg" />}
+        action={
+          isOwner ? (
+            <Badge>You teach this part</Badge>
+          ) : enrollment ? (
+            <Badge tone="success">Enrolled</Badge>
+          ) : undefined
+        }
       />
 
       <Card>
-        <p className="text-sm text-slate-700">{course.description}</p>
+        <p className="text-sm leading-relaxed text-slate-700">{course.description}</p>
         {outcomes.length > 0 ? (
           <>
-            <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide text-red-700">
+            <h2 className="mt-5 text-xs font-bold uppercase tracking-widest text-red-700">
               What you will be able to do
             </h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <ul className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
               {outcomes.map((outcome) => (
-                <li key={outcome}>{outcome}</li>
+                <li key={outcome} className="flex gap-2 rounded-xl bg-slate-50 px-3 py-2">
+                  <span aria-hidden className="font-bold text-red-600">
+                    ✓
+                  </span>
+                  {outcome}
+                </li>
               ))}
             </ul>
           </>
@@ -95,13 +109,11 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
 
       {progress ? (
         <Card>
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium text-slate-800">Your progress</span>
-            <span className="text-slate-600">{progress.percent}%</span>
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <span className="font-bold text-slate-800">Your progress</span>
+            <span className="font-semibold text-red-700">{progress.percent}%</span>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full rounded-full bg-red-600" style={{ width: `${progress.percent}%` }} />
-          </div>
+          <ProgressBar percent={progress.percent} />
           <p className="mt-3 text-xs text-slate-500">
             {progress.lessonsDone}/{progress.lessonsTotal} lessons completed ·{" "}
             {progress.quizzesAttempted}/{progress.quizzesTotal} quizzes attempted
@@ -181,7 +193,11 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
 function Section({ title, empty, children }: { title: string; empty: string; children: React.ReactNode[] }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-medium">{title}</h2>
+      <h2 className="mb-4 flex items-center gap-3 text-lg font-bold text-slate-900">
+        {title}
+        <span className="h-px flex-1 bg-slate-200" />
+        <span className="text-xs font-semibold text-slate-400">{children.length}</span>
+      </h2>
       {children.length === 0 ? <Card>{empty}</Card> : <div className="space-y-2">{children}</div>}
     </section>
   );
@@ -191,10 +207,10 @@ function Row({ href, title, meta }: { href: string; title: string; meta?: string
   return (
     <Link
       href={href}
-      className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm transition hover:border-red-300"
+      className="card-hover flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm shadow-sm hover:border-red-300"
     >
-      <span className="font-medium text-slate-800">{title}</span>
-      {meta ? <span className="shrink-0 text-xs text-slate-500">{meta}</span> : null}
+      <span className="font-semibold text-slate-800">{title}</span>
+      {meta ? <span className="shrink-0 text-xs font-medium text-slate-500">{meta}</span> : null}
     </Link>
   );
 }

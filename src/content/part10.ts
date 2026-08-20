@@ -76,7 +76,7 @@ Objection: compulsion contradicts the idea of volunteering. Reply: schooling is 
       title: "Introductions and conclusions",
       summary: "Two short paragraphs that frame everything the examiner reads.",
       objectives: ["Paraphrase a prompt without copying it", "State a position in one clear sentence", "Write a conclusion that adds a judgement rather than repeating"],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## The introduction (three sentences)
 
 1. **Paraphrase the topic** — not the whole prompt, and never copied wording.

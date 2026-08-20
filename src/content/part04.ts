@@ -24,7 +24,7 @@ export const part04: PartContent = {
         "Plan a two-hour test-day schedule",
       ],
       videos: [
-        { title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" },
+        { title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" },
         { title: "ETS — prepare for the TOEFL iBT", url: "https://www.ets.org/toefl/test-takers/ibt/prepare.html" },
       ],
       content: `## Sections
@@ -128,7 +128,7 @@ Question types: factual information, negative factual ("all EXCEPT"), vocabulary
         "Answer function and attitude questions correctly",
         "Handle Listen and Choose a Response items quickly",
       ],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## The note system
 
 Split your page into two columns: **main idea / detail**. Use symbols consistently: → (leads to), ↑ (increase), ↓ (decrease), ≠ (contrast), ex (example), ? (problem), ! (professor emphasises).
@@ -236,7 +236,7 @@ You read a professor's question and two student responses, then add your own pos
         "Reproduce sentences accurately in Listen and Repeat",
         "Answer interview-style questions with structure in 30–45 seconds",
       ],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## Listen and Repeat
 
 You hear a sentence and repeat it. This measures pronunciation, rhythm and short-term retention.

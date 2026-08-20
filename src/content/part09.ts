@@ -74,7 +74,7 @@ Correct once, briefly, then move on: "...she go — sorry, she went to Toronto."
       title: "Organising answers and expanding short responses",
       summary: "Frames that turn a one-line answer into a developed one.",
       objectives: ["Apply PREP, PPF and the compare frame", "Expand with reason, example, contrast and consequence", "Speak for two minutes without repeating yourself"],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## Three frames
 
 **PREP** — Point, Reason, Example, Point. Best for opinion questions.

@@ -82,7 +82,7 @@ Correct each sentence.
       title: "The tense system",
       summary: "Twelve tenses, but only six that decide your score.",
       objectives: ["Choose between past simple and present perfect correctly", "Use perfect and continuous aspects for meaning, not decoration", "Maintain tense consistency across a paragraph"],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## The grid
 
 | | Simple | Continuous | Perfect | Perfect continuous |
@@ -201,7 +201,7 @@ Common error: *The governments should reduce the pollution.* Both nouns are gene
       title: "Clauses, sentence structure and punctuation",
       summary: "How to write complex sentences that stay accurate.",
       objectives: ["Use relative, noun and adverbial clauses", "Avoid run-ons, comma splices and fragments", "Punctuate complex sentences correctly"],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## Clause types
 
 - **Relative:** *The policy, **which was introduced in 2021**, has reduced waiting times.* Use *which* for non-defining (with commas) and *that* for defining (no commas).

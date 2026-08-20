@@ -25,7 +25,7 @@ export const part07: PartContent = {
       ],
       videos: [
         { title: "British Council IELTS — official channel", url: "https://www.youtube.com/@BCIELTS" },
-        { title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" },
+        { title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" },
       ],
       content: `## The problem with lists
 
@@ -78,7 +78,7 @@ Keep two lists. Aim for 1,500–2,000 recognition words and 300–400 production
       title: "Core academic vocabulary in families",
       summary: "Two hundred high-frequency academic words grouped by function.",
       objectives: ["Recognise the academic words that recur across all four exams", "Use word families accurately across parts of speech"],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## Cause and effect
 
 cause, contribute to, give rise to, result in, stem from, trigger, precipitate, underlie, generate, induce; consequence, implication, repercussion, outcome, ramification, by-product, knock-on effect.

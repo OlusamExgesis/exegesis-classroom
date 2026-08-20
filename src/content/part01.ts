@@ -85,7 +85,7 @@ Candidates lose money and months because they choose an exam by rumour ("Duoling
         "Explain how human and automated marking affect your preparation",
       ],
       videos: [
-        { title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" },
+        { title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" },
         { title: "CELPIP Test — official channel", url: "https://www.youtube.com/CELPIPOfficial" },
       ],
       content: `## The four tests at a glance

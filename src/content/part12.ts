@@ -84,7 +84,7 @@ export const part12: PartContent = {
       title: "The 14-day intensive and 7-day final revision plans",
       summary: "What to do when time is short — and what to deliberately abandon.",
       objectives: ["Prioritise ruthlessly when time is limited", "Use the last week for consolidation rather than acquisition"],
-      videos: [{ title: "TOEFL TV — official channel", url: "https://www.youtube.com/@TOEFLtv" }],
+      videos: [{ title: "TOEFL Official (ETS) — official channel", url: "https://www.youtube.com/@TOEFLOfficial" }],
       content: `## 14-day intensive
 
 | Day | Morning | Evening |

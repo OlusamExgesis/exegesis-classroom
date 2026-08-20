@@ -11,8 +11,9 @@ import { part09 } from "./part09";
 import { part10 } from "./part10";
 import { part11 } from "./part11";
 import { part12 } from "./part12";
+import { extraExercises } from "./extra-exercises";
 
-export const curriculum: PartContent[] = [
+const parts: PartContent[] = [
   part01,
   part02,
   part03,
@@ -26,6 +27,11 @@ export const curriculum: PartContent[] = [
   part11,
   part12,
 ];
+
+export const curriculum: PartContent[] = parts.map((part) => {
+  const extra = extraExercises[part.slug];
+  return extra ? { ...part, quizzes: [...part.quizzes, extra] } : part;
+});
 
 export const examLabels: Record<PartContent["exam"], string> = {
   GENERAL: "Exam guidance",

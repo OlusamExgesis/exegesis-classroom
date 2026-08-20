@@ -42,10 +42,10 @@ export function QuizForm({
 
   if (timeLimit !== null && !started) {
     return (
-      <Card>
-        <p className="text-sm text-slate-700">
-          This is a timed test: {timeLimit} minutes for {questions.length} questions. The clock starts when you
-          begin and your answers are submitted automatically when it runs out.
+      <Card className="border-red-100 bg-gradient-to-br from-red-50/70 to-amber-50/50">
+        <p className="text-sm leading-relaxed text-slate-700">
+          This is a timed test: <strong>{timeLimit} minutes</strong> for {questions.length} questions. The clock
+          starts when you begin and your answers are submitted automatically when it runs out.
         </p>
         <div className="mt-4">
           <Button type="button" onClick={() => setStarted(true)}>
@@ -61,8 +61,9 @@ export function QuizForm({
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.message ? <Alert tone="success">{state.message}</Alert> : null}
       {remaining !== null && !state.message ? (
-        <div className="sticky top-2 z-10 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm">
-          Time remaining: {formatTime(Math.max(remaining, 0))}
+        <div className="sticky top-20 z-20 flex items-center justify-between rounded-2xl border border-red-200 bg-white px-5 py-3 text-sm font-bold text-red-700 shadow-md">
+          <span>Time remaining</span>
+          <span className="tabular-nums">{formatTime(Math.max(remaining, 0))}</span>
         </div>
       ) : null}
       <input type="hidden" name="quizId" value={quizId} />
@@ -70,18 +71,24 @@ export function QuizForm({
 
       {questions.map((question, index) => (
         <Card key={question.id}>
-          <p className="font-medium text-slate-800">
-            {index + 1}. {question.prompt}
+          <p className="flex gap-3 font-semibold text-slate-800">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-700">
+              {index + 1}
+            </span>
+            {question.prompt}
           </p>
-          <div className="mt-3 space-y-2">
+          <div className="mt-4 space-y-2">
             {question.options.map((option, optionIndex) => (
-              <label key={optionIndex} className="flex items-start gap-2 text-sm text-slate-700">
+              <label
+                key={optionIndex}
+                className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 transition hover:border-red-300 hover:bg-red-50/40"
+              >
                 <input
                   type="radio"
                   name={`question-${question.id}`}
                   value={optionIndex}
                   required={!expired}
-                  className="mt-1"
+                  className="mt-0.5 accent-red-600"
                 />
                 <span>{option}</span>
               </label>
