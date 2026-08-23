@@ -16,23 +16,25 @@ async function main() {
 
   const teacher = await prisma.user.upsert({
     where: { email: "teacher@exegesisadullam.com" },
-    update: { passwordHash: teacherHash },
+    update: { passwordHash: teacherHash, emailVerified: new Date() },
     create: {
       email: "teacher@exegesisadullam.com",
       name: "Exegesis Adullam Faculty",
       role: "TEACHER",
       passwordHash: teacherHash,
+      emailVerified: new Date(),
     },
   });
 
   const student = await prisma.user.upsert({
     where: { email: "student@exegesisadullam.com" },
-    update: { passwordHash: studentHash },
+    update: { passwordHash: studentHash, emailVerified: new Date() },
     create: {
       email: "student@exegesisadullam.com",
       name: "Tunde Adeyemi",
       role: "STUDENT",
       passwordHash: studentHash,
+      emailVerified: new Date(),
     },
   });
 

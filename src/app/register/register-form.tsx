@@ -24,6 +24,9 @@ export function RegisterForm() {
         <input className={inputClass} name="accessCode" required autoComplete="off" />
         <p className="mt-1 text-xs text-slate-500">Issued by Exegesis Adullam Educational Consult.</p>
       </Field>
+      <p className="text-xs text-slate-500">
+        We will email you a confirmation link — your classes unlock once you click it.
+      </p>
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Creating account…" : "Create account"}
       </Button>

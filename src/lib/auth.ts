@@ -14,6 +14,7 @@ export type SessionUser = {
   email: string;
   name: string;
   role: Role;
+  emailVerified: boolean;
 };
 
 function secret(): Uint8Array {
@@ -65,7 +66,13 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) return null;
 
-    return { id: user.id, email: user.email, name: user.name, role: user.role as Role };
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role as Role,
+      emailVerified: user.emailVerified !== null,
+    };
   } catch {
     return null;
   }
@@ -74,6 +81,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (!user.emailVerified) redirect("/verify-email");
   return user;
 }
 

@@ -46,6 +46,16 @@ Registration is closed unless `STUDENT_ACCESS_CODE` is set: new users must suppl
 only the separate `TEACHER_ACCESS_CODE` creates a teacher account. Passwords must be at least 10
 characters with upper case, lower case and a digit, and login/registration are rate limited per IP.
 
+### Email confirmation and password reset
+
+New accounts must confirm their email before any course page loads: registration emails a link to
+`/verify-email/confirm`, which marks the account verified and signs the user in. `/forgot-password`
+emails a reset link to `/reset-password`; both links are single-use, stored only as SHA-256 hashes,
+and expire after 24 hours (confirmation) or 1 hour (reset).
+
+Set `RESEND_API_KEY` (https://resend.com), `EMAIL_FROM` and `APP_URL` for mail to be delivered —
+without the API key the app runs normally but sends nothing.
+
 ## Curriculum
 
 Each part is seeded as a course with lessons, quizzes and assignments. Major lessons follow
