@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { login } from "@/app/actions/auth";
+import { Honeypot } from "@/components/honeypot";
 import { Alert, Button, Field, inputClass } from "@/components/ui";
 
 export function LoginForm() {
@@ -9,6 +10,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <Honeypot />
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       <Field label="Email">
         <input className={inputClass} type="email" name="email" required autoComplete="email" />

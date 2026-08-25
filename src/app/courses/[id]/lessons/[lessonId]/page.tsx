@@ -80,6 +80,10 @@ export default async function LessonPage({
 
       <Card className="sm:p-8">
         <Markdown>{lesson.content}</Markdown>
+        <p className="mt-8 border-t border-slate-100 pt-4 text-xs text-slate-400">
+          © {new Date().getFullYear()} Exegesis Adullam Educational Consult · licensed to {user.email} · not for
+          redistribution
+        </p>
       </Card>
 
       {videos.length > 0 ? (

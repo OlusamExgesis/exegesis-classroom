@@ -7,11 +7,14 @@ import { createSession, destroySession, hashPassword, verifyPassword } from "@/l
 import { sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
 import { consumeToken, issueToken } from "@/lib/tokens";
 import { clientIp, consume, reset } from "@/lib/rate-limit";
+import { HONEYPOT_FIELD } from "@/components/honeypot";
 
 export type FormState = { error?: string; success?: string };
 
 const LOGIN_LIMIT = 8;
 const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const ACCOUNT_LIMIT = 5;
+const ACCOUNT_WINDOW_MS = 15 * 60 * 1000;
 const REGISTER_LIMIT = 5;
 const REGISTER_WINDOW_MS = 60 * 60 * 1000;
 const EMAIL_LIMIT = 5;
@@ -45,7 +48,14 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+function isBot(formData: FormData): boolean {
+  const trap = formData.get(HONEYPOT_FIELD);
+  return typeof trap === "string" && trap.trim().length > 0;
+}
+
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) return { error: "That request could not be processed." };
+
   const ip = await clientIp();
   if (!consume(`register:${ip}`, REGISTER_LIMIT, REGISTER_WINDOW_MS)) {
     return { error: "Too many sign-up attempts. Try again later." };
@@ -93,6 +103,8 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) return { error: "Invalid email or password" };
+
   const ip = await clientIp();
   if (!consume(`login:${ip}`, LOGIN_LIMIT, LOGIN_WINDOW_MS)) {
     return { error: "Too many login attempts. Try again in a few minutes." };
@@ -105,12 +117,18 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+  const email = parsed.data.email.toLowerCase();
+  if (!consume(`login-account:${email}`, ACCOUNT_LIMIT, ACCOUNT_WINDOW_MS)) {
+    return { error: "This account is temporarily locked after too many failed attempts. Try again in 15 minutes." };
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
     return { error: "Invalid email or password" };
   }
 
   reset(`login:${ip}`);
+  reset(`login-account:${email}`);
 
   if (!user.emailVerified) {
     redirect(`/verify-email?email=${encodeURIComponent(user.email)}`);
@@ -121,6 +139,10 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 }
 
 export async function resendVerification(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) {
+    return { success: "If that account still needs confirming, a new link is on its way." };
+  }
+
   const ip = await clientIp();
   if (!consume(`verify:${ip}`, EMAIL_LIMIT, EMAIL_WINDOW_MS)) {
     return { error: "Too many requests. Try again later." };
@@ -139,6 +161,10 @@ export async function resendVerification(_prev: FormState, formData: FormData): 
 }
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) {
+    return { success: "If that email is registered, a reset link is on its way." };
+  }
+
   const ip = await clientIp();
   if (!consume(`forgot:${ip}`, EMAIL_LIMIT, EMAIL_WINDOW_MS)) {
     return { error: "Too many requests. Try again later." };
@@ -149,6 +175,9 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
 
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
   if (user) {
+    if (!consume(`forgot-account:${user.email}`, 3, EMAIL_WINDOW_MS)) {
+      return { success: "If that email is registered, a reset link is on its way." };
+    }
     const token = await issueToken(user.id, "PASSWORD_RESET");
     await sendPasswordResetEmail(user.email, user.name, token);
   }

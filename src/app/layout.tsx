@@ -29,6 +29,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Exam formats and scoring rules change. Always confirm the current structure and score requirements
                 with the official test provider and with the institution receiving your scores before you register.
               </p>
+              <p className="mt-3">
+                © {new Date().getFullYear()} Exegesis Adullam Educational Consult. All rights reserved. Course
+                materials, practice questions and model answers are proprietary and may not be copied, redistributed
+                or republished without written permission.
+              </p>
             </div>
           </div>
         </footer>
