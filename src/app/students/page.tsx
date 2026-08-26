@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireTeacher } from "@/lib/auth";
 import { Card, PageHeader } from "@/components/ui";
+import { DeleteStudent } from "./delete-student";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function StudentsPage() {
       <PageHeader
         eyebrow="Teacher"
         title="Students"
-        subtitle="Everyone who has signed up with your access code."
+        subtitle="Everyone who has signed up with your access code. Deleting a student removes their account and all of their progress."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -65,6 +66,7 @@ export default async function StudentsPage() {
                 <th className="px-5 py-3 font-semibold">Parts enrolled</th>
                 <th className="px-5 py-3 font-semibold">Lessons done</th>
                 <th className="px-5 py-3 font-semibold">Quiz attempts</th>
+                <th className="px-5 py-3 text-right font-semibold">Manage</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -89,6 +91,11 @@ export default async function StudentsPage() {
                   <td className="px-5 py-3 text-slate-600">{student._count.enrollments}</td>
                   <td className="px-5 py-3 text-slate-600">{student._count.completions}</td>
                   <td className="px-5 py-3 text-slate-600">{student._count.quizAttempts}</td>
+                  <td className="px-5 py-3 text-right">
+                    <div className="flex justify-end">
+                      <DeleteStudent studentId={student.id} name={student.name} />
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
