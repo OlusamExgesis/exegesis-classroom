@@ -33,6 +33,7 @@ const protectedPaths = [
   "/dashboard/:path*",
   "/courses/:path*",
   "/achievements/:path*",
+  "/students/:path*",
   "/verify-email/:path*",
   "/reset-password/:path*",
 ];

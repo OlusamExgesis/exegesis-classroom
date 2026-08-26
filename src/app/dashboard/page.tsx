@@ -16,6 +16,7 @@ export default async function DashboardPage() {
     });
 
     const students = courses.reduce((total, course) => total + course._count.enrollments, 0);
+    const signups = await prisma.user.count({ where: { role: "STUDENT" } });
 
     return (
       <div className="space-y-8">
@@ -26,7 +27,10 @@ export default async function DashboardPage() {
           action={<LinkButton href="/courses/new">New course</LinkButton>}
         />
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link href="/students" className="block">
+            <Stat value={signups} label="Students signed up" />
+          </Link>
           <Stat value={courses.length} label="Parts taught" />
           <Stat value={students} label="Enrolments" />
           <Stat
@@ -34,6 +38,12 @@ export default async function DashboardPage() {
             label="Quizzes published"
           />
         </div>
+
+        <Card>
+          <Link href="/students" className="font-semibold text-red-700 hover:underline">
+            View every student who signed up →
+          </Link>
+        </Card>
 
         {courses.length === 0 ? (
           <Card>You have not created a course yet.</Card>

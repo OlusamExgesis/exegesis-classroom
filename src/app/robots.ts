@@ -6,7 +6,14 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/login", "/register", "/forgot-password"],
-        disallow: ["/dashboard", "/courses", "/achievements", "/verify-email", "/reset-password"],
+        disallow: [
+          "/dashboard",
+          "/courses",
+          "/achievements",
+          "/students",
+          "/verify-email",
+          "/reset-password",
+        ],
       },
       {
         userAgent: ["GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "PerplexityBot"],

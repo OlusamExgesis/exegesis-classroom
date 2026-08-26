@@ -39,6 +39,11 @@ export async function Nav() {
               <Link href="/achievements" className="hidden text-slate-600 transition hover:text-red-700 sm:inline">
                 Achievements
               </Link>
+              {user.role === "TEACHER" ? (
+                <Link href="/students" className="hidden text-slate-600 transition hover:text-red-700 sm:inline">
+                  Students
+                </Link>
+              ) : null}
               <span className="hidden items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 lg:inline-flex">
                 {user.name} · {user.role.toLowerCase()}
               </span>
