@@ -3,19 +3,28 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --brand: #b91c1c;
+  --brand-dark: #7f1d1d;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.brand-surface {
+  background-image:
+    radial-gradient(60rem 30rem at 15% -10%, rgba(185, 28, 28, 0.12), transparent 60%),
+    radial-gradient(50rem 26rem at 95% 0%, rgba(202, 138, 4, 0.14), transparent 55%);
+}
+
+.card-hover {
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    border-color 150ms ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.25);
 }
